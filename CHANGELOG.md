@@ -1,3 +1,9 @@
+## [3.11.3](https://github.com/renansigolo/my-adhd-website/compare/v3.11.2...v3.11.3) (2026-12-17)
+
+### Bug Fixes
+
+* form error ([5086e12](https://github.com/renansigolo/my-adhd-website/commit/5086e12ac42fccf3dc1d78df394c6187d98457e3))
+
 ## [3.11.2](https://github.com/renansigolo/my-adhd-website/compare/v3.11.1...v3.11.2) (2026-08-25)
 
 
