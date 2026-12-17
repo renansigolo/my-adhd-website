@@ -6,7 +6,12 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 
 import { sendContactEmail } from "@/app/[locale]/(home)/actions"
-import { ContactFormSchema, contactFormSchema } from "@/app/[locale]/(home)/types"
+import {
+  ContactFormSchema,
+  contactFormSchema,
+  MESSAGE_MAX_LENGTH,
+  NAME_MAX_LENGTH,
+} from "@/app/[locale]/(home)/types"
 import { CardSuccess } from "@/components/CardSuccess"
 import { Spinner } from "@/components/Spinner"
 import { routing } from "@/i18n/routing"
@@ -45,26 +50,24 @@ export const ContactForm = ({ locale, translated }: ContactFormProps) => {
   const [isSuccess, setIsSuccess] = useState(false)
   const {
     register,
-    formState: { errors, isValid },
     handleSubmit,
     setError,
     reset,
+    formState: { errors },
   } = useForm<ContactFormSchema>({
     resolver: zodResolver(contactFormSchema),
   })
 
   const onSubmit = async (data: ContactFormSchema) => {
-    if (!isValid) {
-      return showErrorMessage("Please fill out all required fields correctly.")
-    }
     setIsSubmitting(true)
 
     try {
       const response = await sendContactEmail(data)
 
       // Error handling of the server action response
-      if (!response.success && response.errors) {
-        for (const errorField of response.errors) {
+      // Includes failures without field errors (e.g. the email couldn't be sent)
+      if (!response.success) {
+        for (const errorField of response.errors ?? []) {
           setError(errorField, { type: "root.serverError" })
         }
         throw new Error("An error occurred while sending your message.")
@@ -88,25 +91,29 @@ export const ContactForm = ({ locale, translated }: ContactFormProps) => {
       ) : isSuccess ? (
         <CardSuccess />
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <fieldset
-            className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-8"
-            disabled={isSubmitting}
-          >
+        <form noValidate onSubmit={handleSubmit(onSubmit)}>
+          <fieldset className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-8">
             <div>
               <label className={styles.formLabel} htmlFor="name">
                 {translated.name.title}
               </label>
               <div className="mt-1" data-test="form-name">
                 <input
-                  autoComplete="given-name"
+                  aria-describedby={errors.name ? "name-error" : undefined}
+                  aria-invalid={!!errors.name}
+                  autoComplete="name"
                   className={styles.formField}
                   id="name"
+                  maxLength={NAME_MAX_LENGTH}
                   placeholder={translated.name.placeholder}
                   type="text"
                   {...register("name")}
                 />
-                {errors.name && <p className={styles.errorLabel}>{translated.name.error}</p>}
+                {errors.name && (
+                  <p className={styles.errorLabel} id="name-error">
+                    {translated.name.error}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -115,9 +122,6 @@ export const ContactForm = ({ locale, translated }: ContactFormProps) => {
                 {translated.language}
               </label>
               <div className="mt-1">
-                <label className="sr-only" htmlFor="language">
-                  {translated.language}
-                </label>
                 <select
                   className={styles.formSelect}
                   defaultValue={locale}
@@ -139,6 +143,8 @@ export const ContactForm = ({ locale, translated }: ContactFormProps) => {
               </label>
               <div className="mt-1" data-test="form-email">
                 <input
+                  aria-describedby={errors.email ? "email-error" : undefined}
+                  aria-invalid={!!errors.email}
                   autoComplete="email"
                   className={styles.formField}
                   id="email"
@@ -146,7 +152,11 @@ export const ContactForm = ({ locale, translated }: ContactFormProps) => {
                   type="email"
                   {...register("email")}
                 />
-                {errors.email && <p className={styles.errorLabel}>{translated.email.error}</p>}
+                {errors.email && (
+                  <p className={styles.errorLabel} id="email-error">
+                    {translated.email.error}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -156,15 +166,33 @@ export const ContactForm = ({ locale, translated }: ContactFormProps) => {
               </label>
               <div className="mt-1" data-test="form-textarea">
                 <textarea
+                  aria-describedby={errors.message ? "message-error" : undefined}
+                  aria-invalid={!!errors.message}
                   className={styles.formField}
-                  defaultValue={""}
                   id="message"
+                  maxLength={MESSAGE_MAX_LENGTH}
                   placeholder={translated.message.placeholder}
                   rows={4}
                   {...register("message")}
                 />
-                {errors.message && <p className={styles.errorLabel}>{translated.message.error}</p>}
+                {errors.message && (
+                  <p className={styles.errorLabel} id="message-error">
+                    {translated.message.error}
+                  </p>
+                )}
               </div>
+            </div>
+
+            {/* Honeypot: people never see or reach this field, bots usually fill it in */}
+            <div aria-hidden="true" className="absolute left-[-9999px]">
+              <label htmlFor="website">Website</label>
+              <input
+                autoComplete="off"
+                id="website"
+                tabIndex={-1}
+                type="text"
+                {...register("website")}
+              />
             </div>
 
             <div className="sm:col-span-2">

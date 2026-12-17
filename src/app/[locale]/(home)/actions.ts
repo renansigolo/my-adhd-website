@@ -32,15 +32,20 @@ export async function sendContactEmail(formData: ContactFormSchema) {
     }
   }
 
-  data.language = intlDisplayName(data.language)
+  // Honeypot filled in: a bot. Pretend it worked so it doesn't retry, but send nothing
+  if (data.website) {
+    return { success: true }
+  }
 
-  const emailText = `New message from My ADHD Website!\n\nName: ${data.name}\nEmail: ${data.email}\nLanguage: ${data.language}\nMessage: ${data.message}`
+  const language = intlDisplayName(data.language)
+
+  const emailText = `New message from My ADHD Website!\n\nName: ${data.name}\nEmail: ${data.email}\nLanguage: ${language}\nMessage: ${data.message}`
   const emailHtml = `
   <h2>New message from My ADHD Website!</h2>
   <p><b>Name: </b>${data.name}</p>
   <p><b>Email: </b>${data.email}</p>
-  <p><b>Language: </b>${data.language}</p>
-  <p><b>Message: </b>${data.message}</p>
+  <p><b>Language: </b>${language}</p>
+  <p style="white-space: pre-wrap"><b>Message: </b>${data.message}</p>
   `
 
   const emailInputs: SendEmailCommandInput = {
