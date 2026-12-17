@@ -4,6 +4,7 @@
   "jsdoc": true,
   "sortImports": {
     "groups": [
+      "side_effect",
       "type",
       "builtin",
       "external",

@@ -1,6 +1,3 @@
-import { setRequestLocale } from "next-intl/server"
-import { use } from "react"
-
 import { Container } from "@/components/Container"
 import { Navbar } from "@/components/Navbar"
 import { Subtitle } from "@/components/Subtitle"
@@ -36,12 +33,7 @@ import { Title } from "@/components/Title"
 //   },
 // ]
 
-export default function SupportPage({ params }: PageProps<"/[locale]/support">) {
-  const { locale } = use(params)
-
-  // Enable static rendering
-  setRequestLocale(locale)
-
+export default function SupportPage() {
   return (
     <>
       <Navbar />

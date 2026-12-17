@@ -1,17 +1,10 @@
 import { useTranslations } from "next-intl"
-import { setRequestLocale } from "next-intl/server"
-import { use } from "react"
 
 import { Container } from "@/components/Container"
 import { Navbar } from "@/components/Navbar"
 import { Title } from "@/components/Title"
 
-export default function PrivacyPolicyPage({ params }: PageProps<"/[locale]/privacy-policy">) {
-  const { locale } = use(params)
-
-  // Enable static rendering
-  setRequestLocale(locale)
-
+export default function PrivacyPolicyPage() {
   const t = useTranslations("PrivacyPolicyPage")
 
   return (

@@ -1,16 +1,15 @@
+import "@/app/globals.css"
+
 import type { Metadata, Viewport } from "next"
 
 import { Analytics } from "@vercel/analytics/react"
-import { hasLocale, NextIntlClientProvider } from "next-intl"
-import { setRequestLocale } from "next-intl/server"
+import { NextIntlClientProvider } from "next-intl"
+import { getLocale } from "next-intl/server"
 import { Baloo_2 } from "next/font/google"
-import { notFound } from "next/navigation"
 import { Toaster } from "react-hot-toast"
 
 import { Footer } from "@/components/Footer"
 import { routing } from "@/i18n/routing"
-
-import "@/app/globals.css"
 
 const baloo = Baloo_2({
   subsets: ["latin"],
@@ -72,14 +71,10 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }
 
-export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
-  const { locale } = await params
-  if (!hasLocale(routing.locales, locale)) {
-    notFound()
-  }
-
-  // Enable static rendering
-  setRequestLocale(locale)
+export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
+  // Resolved by `i18n/request.ts` from `next/root-params`, which also
+  // calls `notFound()` for unknown locales
+  const locale = await getLocale()
 
   return (
     <html data-scroll-behavior="smooth" lang={locale}>
