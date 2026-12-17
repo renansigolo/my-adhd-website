@@ -1,6 +1,8 @@
 // Load Chance
 import Chance from "chance"
 
+import { routing } from "../../src/i18n/routing"
+
 // Instantiate Chance so it can be used
 const chance = new Chance()
 
@@ -38,10 +40,10 @@ context("Contact Form", () => {
     // Test Name Input
     cy.get("input[name=name]").type(name).should("have.value", name)
 
-    // Test Language Inputs
-    cy.get("select[name=language]").select("Português").should("have.value", "pt")
-    cy.get("select[name=language]").select("Español").should("have.value", "es")
-    cy.get("select[name=language]").select("English").should("have.value", "en")
+    // Test Language Inputs: every locale can be selected
+    for (const locale of routing.locales) {
+      cy.get("select[name=language]").select(locale).should("have.value", locale)
+    }
 
     // Test Email Input
     cy.get("input[name=email]").type(email).should("have.value", email)
@@ -59,4 +61,16 @@ context("Contact Form", () => {
     // Check the success notification
     // cy.get("[data-test=success-notification]").should("be.visible")
   })
+
+  // The language select defaults to the current locale, so each locale needs a matching
+  // option value. A missing one silently falls back to the first option.
+  for (const locale of routing.locales) {
+    // `localePrefix: "as-needed"` serves the default locale without a prefix
+    const path = locale === routing.defaultLocale ? "/" : `/${locale}`
+
+    it(`should preselect the current locale (${locale}) in the language select`, () => {
+      cy.visit(path)
+      cy.get("select[name=language]").should("have.value", locale)
+    })
+  }
 })

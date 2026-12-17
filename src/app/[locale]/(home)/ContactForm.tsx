@@ -9,7 +9,14 @@ import { sendContactEmail } from "@/app/[locale]/(home)/actions"
 import { ContactFormSchema, contactFormSchema } from "@/app/[locale]/(home)/types"
 import { CardSuccess } from "@/components/CardSuccess"
 import { Spinner } from "@/components/Spinner"
+import { routing } from "@/i18n/routing"
 import { showErrorMessage } from "@/lib/helpers"
+
+/** Name a language in that language (e.g. "pt-BR" → "Português (Brasil)") */
+const languageLabel = (language: string) => {
+  const name = new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language
+  return name.charAt(0).toLocaleUpperCase(language) + name.slice(1)
+}
 
 const styles = {
   formLabel: "block text-sm font-medium text-gray-700",
@@ -117,9 +124,11 @@ export const ContactForm = ({ locale, translated }: ContactFormProps) => {
                   id="language"
                   {...register("language")}
                 >
-                  <option value="en">English</option>
-                  <option value="es">Español</option>
-                  <option value="pt">Português</option>
+                  {routing.locales.map((language) => (
+                    <option key={language} value={language}>
+                      {languageLabel(language)}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
