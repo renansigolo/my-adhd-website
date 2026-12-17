@@ -1,3 +1,9 @@
+# [3.12.0](https://github.com/renansigolo/my-adhd-website/compare/v3.11.3...v3.12.0) (2026-12-17)
+
+### Features
+
+* add form validation ([#86](https://github.com/renansigolo/my-adhd-website/issues/86)) ([56b298b](https://github.com/renansigolo/my-adhd-website/commit/56b298b974a015b2ca97c649fb48036c8ca02faa))
+
 ## [3.11.3](https://github.com/renansigolo/my-adhd-website/compare/v3.11.2...v3.11.3) (2026-12-17)
 
 ### Bug Fixes
